@@ -24,6 +24,13 @@ def create_round(round_in: schemas.RoundCreate, db: Session = Depends(get_db)):
     db.add(db_round)
     db.commit()
     db.refresh(db_round)
+    # Load related course data for response
+    db_round = (
+        db.query(models.Round)
+        .options(joinedload(models.Round.course))
+        .filter(models.Round.id == db_round.id)
+        .first()
+    )
     return db_round
 
 @router.get("/", response_model=List[schemas.RoundOut])
@@ -58,6 +65,13 @@ def update_round(id: int, round_in: schemas.RoundUpdate, db: Session = Depends(g
 
     db.commit()
     db.refresh(round_obj)
+    # Load related course data for response
+    round_obj = (
+        db.query(models.Round)
+        .options(joinedload(models.Round.course))
+        .filter(models.Round.id == round_obj.id)
+        .first()
+    )
     return round_obj
 
 @router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)

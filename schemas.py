@@ -1,81 +1,127 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, ConfigDict
 from typing import List, Optional
 from datetime import datetime
 
-class GolferProfileBase(BaseModel):
+
+class UserProfileBase(BaseModel):
     full_name: Optional[str] = None
     phone: Optional[str] = None
-    handicap: Optional[float] = 0.0
-    home_course: Optional[str] = None
+    address: Optional[str] = None
 
-class GolferProfileOut(GolferProfileBase):
+
+class UserProfileOut(UserProfileBase):
     id: int
+    model_config = ConfigDict(from_attributes=True)
 
-    class Config:
-        from_attributes = True
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    username: str
+    password: str
+    profile: Optional[UserProfileBase] = None
+
+
+class UserOut(BaseModel):
+    id: int
+    email: EmailStr
+    username: str
+    is_active: bool
+    profile: Optional[UserProfileOut] = None
+    orders: List["OrderOut"] = []
+    model_config = ConfigDict(from_attributes=True)
+
+
+class OrderItemOut(BaseModel):
+    id: int
+    product_id: int
+    quantity: int
+    price: float
+    model_config = ConfigDict(from_attributes=True)
+
+
+class OrderOut(BaseModel):
+    id: int
+    total_amount: float
+    status: str
+    created_at: datetime
+    items: List[OrderItemOut] = []
+    model_config = ConfigDict(from_attributes=True)
+
+
+class TagOut(BaseModel):
+    id: int
+    name: str
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ProductCreate(BaseModel):
+    name: str
+    description: Optional[str] = None
+    price: float
+    stock: int
+    tag_names: List[str] = []
+
+
+class ProductOut(BaseModel):
+    id: int
+    name: str
+    description: Optional[str]
+    price: float
+    stock: int
+    tags: List[TagOut] = []
+    model_config = ConfigDict(from_attributes=True)
+
+class GolferProfileOut(BaseModel):
+    id: int
+    full_name: Optional[str] = None
+    phone: Optional[str] = None
+    address: Optional[str] = None
+    model_config = ConfigDict(from_attributes=True)
+
+class RoundOut(BaseModel):
+    id: int
+    date: datetime
+    score: int
+    course_name: str
+    model_config = ConfigDict(from_attributes=True)
+
+class GolferOut(BaseModel):
+    id: int
+    email: str
+    username: str
+    is_active: bool
+    profile: Optional["GolferProfileOut"] = None
+    rounds: List["RoundOut"] = []
+    model_config = ConfigDict(from_attributes=True)
+
+class CourseOut(BaseModel):
+    id: int
+    name: str
+    location: Optional[str] = None
+    par: int
+    model_config = ConfigDict(from_attributes=True)
+
+class RoundCreate(BaseModel):
+    golfer_id: int
+    course_id: int
+    date: datetime
+    score: int
+    model_config = ConfigDict(from_attributes=True)
+
+class CourseCreate(BaseModel):
+    name: str
+    location: Optional[str] = None
+    par: int
+    model_config = ConfigDict(from_attributes=True)
 
 class GolferCreate(BaseModel):
     email: EmailStr
     username: str
     password: str
-    profile: Optional[GolferProfileBase] = None
-
-class GolferOut(BaseModel):
-    id: int
-    email: EmailStr
-    username: str
-    is_active: bool
     profile: Optional[GolferProfileOut] = None
-    rounds: List["RoundOut"] = []
-
-    class Config:
-        from_attributes = True
-
-class RoundOut(BaseModel):
-    id: int
-    course_id: int
-    score: int
-    par: int
-    date_played: datetime
-    course: Optional["CourseOut"] = None
-
-    class Config:
-        from_attributes = True
-
-class FacilityOut(BaseModel):
-    id: int
-    name: str
-    facility_type: str
-
-    class Config:
-        from_attributes = True
-
-class CourseOut(BaseModel):
-    id: int
-    name: str
-    location: str
-    par: int
-    yardage: Optional[int] = None
-    facilities: List[FacilityOut] = []
-
-    class Config:
-        from_attributes = True
-
-class CourseCreate(BaseModel):
-    name: str
-    location: str
-    par: int = 72
-    yardage: Optional[int] = None
-    facility_names: List[str] = []
-
-class RoundCreate(BaseModel):
-    golfer_id: int
-    course_id: int
-    score: int
-    par: int = 72
-    date_played: Optional[datetime] = None
+    model_config = ConfigDict(from_attributes=True)
 
 class RoundUpdate(BaseModel):
+    date: Optional[datetime] = None
     score: Optional[int] = None
-    par: Optional[int] = None
-    date_played: Optional[datetime] = None
+    model_config = ConfigDict(from_attributes=True)
